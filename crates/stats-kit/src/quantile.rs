@@ -20,13 +20,13 @@ pub fn quantile(sorted: &[f64], ratio: f64) -> Option<f64> {
     // floor/ceil return integral values by definition, and position ≥ 0
     // (ratio ≥ 0, len ≥ 1), so both casts are exact and sign-safe.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let lower_idx = position.floor() as usize;
+    let lower_idx = crate::fm::floor(position) as usize;
     let lower = *sorted.get(lower_idx)?;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let upper_idx = position.ceil() as usize;
+    let upper_idx = crate::fm::ceil(position) as usize;
     let upper = *sorted.get(upper_idx)?;
     // lower_idx ≤ position (by construction), so the cast back is
-    // exact - position itself is exact (see above).
+    // exact — position itself is exact (see above).
     #[allow(clippy::cast_precision_loss)]
     Some(lower + (position - lower_idx as f64) * (upper - lower))
 }

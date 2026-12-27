@@ -1,20 +1,26 @@
 [package]
 name = "stats-kit"
-description = "Law-checked statistics core: online Welford estimators with standard errors, sorted quantiles; std, zero deps"
+description = "Law-checked statistics core: online Welford estimators with standard errors, sorted quantiles; no_std + libm or std, zero other deps"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-keywords = ["statistics", "welford", "quantile", "estimators", "mathematics"]
+keywords = ["statistics", "welford", "quantile", "estimators", "no-std"]
 categories = ["no-std", "science", "development-tools::profiling"]
 
 [lib]
 name = "stats"
 
+[features]
+default = []
+# Native float intrinsics (floor/sqrt); without it, libm provides them
+# for no_std consumers (the analytics-kit pattern).
+std = []
+
 [dependencies]
-# zero runtime deps: core + alloc only
+libm = "0.2"
 
 [dev-dependencies]
 # none: laws run on exactly-representable fixtures from core
@@ -23,10 +29,9 @@ name = "stats"
 workspace = true
 
 [package.metadata.layers]
-tier = "L0" # zero estate deps: leaf position, every repo can adopt
+tier = "L0" # one dep (libm, no_std float intrinsics): leaf position
 
 [package.metadata.notes]
-hot-path = "no panics, no unsafe, zero runtime and dev deps; online estimators are O(1) memory"
+hot-path = "no panics, no unsafe, online estimators are O(1) memory; dual-mode: std intrinsics or libm (no_std), mirroring analytics-kit"
 proof-tier = "construction + property tests (translation invariance, permutation symmetry, Welford==two-pass on exact fixtures, monotone quantiles)"
 uncertainty = "every estimator carries its standard error: the stats-kit answer to measurement uncertainty (EP-1 observation machinery)"
-platform = "std (floor/sqrt for quantile interpolation and standard errors); libm-for-no_std refused to keep the zero-deps leaf contract"

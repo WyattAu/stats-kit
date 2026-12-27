@@ -23,16 +23,48 @@
 //!
 //! # Scope
 //!
-//! One concern: estimators. No distributions (Normal/Binomial - zero
+//! One concern: estimators. No distributions (Normal/Binomial — zero
 //! estate duplication, EP-3 refusal), no hypothesis testing, no
 //! simulation. Domain statistics (risk metrics, factor models) stay
 //! in `analytics-kit`, which adopts this core.
 //!
-//! std (not `no_std`): quantile interpolation needs `floor`, the
-//! standard error needs `sqrt` - core floats lack both, and a libm
-//! dependency would break the zero-deps leaf contract.
+//! Dual-mode (mirroring analytics-kit): `std` feature uses native
+//! floor/sqrt; without it, `libm` provides them under `no_std`. The
+//! quantile definition is interpolation (type-7) — **nearest-rank
+//! latency-budget percentiles are `percentile-kit`'s concern**, a
+//! different definition for a different purpose; do not unify them.
 
+#![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
+
+/// Float intrinsics: std delegates to native methods, `no_std` to libm
+/// (the analytics-kit delegate pattern).
+pub(crate) mod fm {
+    #[cfg(feature = "std")]
+    pub fn floor(x: f64) -> f64 {
+        x.floor()
+    }
+    #[cfg(feature = "std")]
+    pub fn sqrt(x: f64) -> f64 {
+        x.sqrt()
+    }
+    #[cfg(feature = "std")]
+    pub fn ceil(x: f64) -> f64 {
+        x.ceil()
+    }
+    #[cfg(not(feature = "std"))]
+    pub fn floor(x: f64) -> f64 {
+        libm::floor(x)
+    }
+    #[cfg(not(feature = "std"))]
+    pub fn sqrt(x: f64) -> f64 {
+        libm::sqrt(x)
+    }
+    #[cfg(not(feature = "std"))]
+    pub fn ceil(x: f64) -> f64 {
+        libm::ceil(x)
+    }
+}
 
 pub mod online;
 pub mod quantile;

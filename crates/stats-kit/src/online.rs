@@ -73,7 +73,7 @@ impl Mean {
     pub fn std_err(&self) -> Option<f64> {
         let v = self.sample_variance()?;
         #[allow(clippy::cast_precision_loss)] // exact below 2^53 (see push)
-        Some((v / self.count as f64).sqrt())
+        Some(crate::fm::sqrt(v / self.count as f64))
     }
 }
 
