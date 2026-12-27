@@ -31,6 +31,10 @@ alloc, no unsafe, tier-A lints.
 - Quantile definition is fixed: **type-7** (linear interpolation
   between order statistics), sorted input, caller sorts — never
   silently copy. Changing the definition is a BREAKING change.
+- Boundary: nearest-rank latency-budget percentiles are
+  `percentile-kit`'s concern (runtime tracker, conservative
+  definition) — different definition, different purpose; do not
+  unify the two crates.
 - Do not add dependencies (runtime or dev). This crate is a leaf
   every repo can adopt.
 - CI pins rust-kit@`d4917eaa` (kit-v1, tier b).

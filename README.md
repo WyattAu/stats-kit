@@ -23,9 +23,11 @@ estate-registries ideas).
   entry point (EP-1 observation machinery). Full error-propagation
   types are deferred to a named consumer (skygauge measurement
   pipeline), not built speculatively (EP-3).
-- std (floor/sqrt), no unsafe, zero runtime deps, zero dev deps.
+- Dual-mode: std intrinsics or libm under `no_std` (analytics-kit delegate pattern); no unsafe; zero deps beyond libm.
 - Quantile definition: **type-7** (numpy default), total (`Option`),
-  caller pre-sorts.
+  caller pre-sorts. Boundary: nearest-rank latency-budget percentiles
+  are `percentile-kit`'s concern (runtime tracker, conservative
+  definition) — different definition, different purpose; do not unify.
 - Refused by design: probability distributions, hypothesis testing,
   simulation, domain statistics (one concern).
 
