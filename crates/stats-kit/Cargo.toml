@@ -1,0 +1,32 @@
+[package]
+name = "stats-kit"
+description = "Law-checked statistics core: online Welford estimators with standard errors, sorted quantiles; std, zero deps"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["statistics", "welford", "quantile", "estimators", "mathematics"]
+categories = ["no-std", "science", "development-tools::profiling"]
+
+[lib]
+name = "stats"
+
+[dependencies]
+# zero runtime deps: core + alloc only
+
+[dev-dependencies]
+# none: laws run on exactly-representable fixtures from core
+
+[lints]
+workspace = true
+
+[package.metadata.layers]
+tier = "L0" # zero estate deps: leaf position, every repo can adopt
+
+[package.metadata.notes]
+hot-path = "no panics, no unsafe, zero runtime and dev deps; online estimators are O(1) memory"
+proof-tier = "construction + property tests (translation invariance, permutation symmetry, Welford==two-pass on exact fixtures, monotone quantiles)"
+uncertainty = "every estimator carries its standard error: the stats-kit answer to measurement uncertainty (EP-1 observation machinery)"
+platform = "std (floor/sqrt for quantile interpolation and standard errors); libm-for-no_std refused to keep the zero-deps leaf contract"
